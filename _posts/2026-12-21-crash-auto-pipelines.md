@@ -437,4 +437,6 @@ AI가 준비하는 건 분석, 수정안, 검증 기록입니다. 기능과 UX, 
 
 **여러분의 팀은 크래시 하나를 고치기 전에 매번 어떤 준비를 되풀이하고 있나요?**
 
+이 발표의 토큰 재발급 401 사례에서 AI가 왜 원인을 잘못 짚었는지는 영어로 따로 깊이 정리했습니다: [Why our AI crash analysis got a 401 crash wrong]({% post_url 2026-12-21-ai-crash-root-cause-was-wrong %})
+
 *이 글은 발표 자료를 바탕으로 Claude Duet에서 Claude와 함께 정리하고 다듬었습니다.*
