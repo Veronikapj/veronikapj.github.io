@@ -32,7 +32,7 @@ tags: [DroidKnights, Android, Crashlytics, BigQuery, AI, ClaudeCode, Codex, 크�
 
 이 질문에 답하려고 사람이 찾던 맥락을 시스템이 먼저 모아 주면 어떨까 하는 생각에서 출발했습니다. 일을 나누면 이렇습니다.
 
-![시스템이 준비하는 일과 사람과 팀이 이어가는 일](/assets/img/posts/crash-auto-pipelines/ai-and-people.png)
+![시스템은 수정안까지, 담당자는 판단부터](/assets/img/posts/crash-auto-pipelines/ai-and-people.png)
 
 발표에서는 이걸 "시스템은 수정안까지, 담당자는 판단부터"라고 표현했습니다. 준비는 시스템이 하고, 판단과 완성은 사람이 합니다. 이 글에서는 어떤 일을 시스템에 맡기고 어떤 일을 사람이 판단하도록 나눴는지, 그 기준을 정리합니다.
 
@@ -47,7 +47,7 @@ Android 기준으로 전체 흐름을 순서대로 정리하면 다음과 같습
 5. 담당자가 검토하고 보강해서 리뷰와 배포를 이어갑니다.
 6. 배포 후에도 같은 크래시가 다시 나는지 지켜봅니다.
 
-![Crashlytics, BigQuery, GA4에서 Cloud Functions와 Jira를 거쳐 레포 CI의 AI 분석으로 이어지는 흐름](/assets/img/posts/crash-auto-pipelines/crash-flow.png)
+![감지와 수집, Jira 기록, GitHub 분석과 수정으로 이어지는 크래시 대응 시스템 지도](/assets/img/posts/crash-auto-pipelines/crash-flow.png)
 
 분석 결과에 따라 수정안을 만들지 말지가 달라집니다. 모든 크래시가 자동으로 고쳐지는 구조는 아닙니다.
 
@@ -162,7 +162,7 @@ FragmentManager.checkStateLoss
 - 19:53:16 상품목록 화면이 기록됩니다. 조회는 아직 진행 중입니다.
 - 19:53:17 조회가 끝나고(8,276ms 소요), 곧바로 BottomSheet 표시에서 예외가 납니다.
 
-![상품상세 기록, 상품목록 기록, 조회 완료를 시간순으로 맞춘 타임라인](/assets/img/posts/crash-auto-pipelines/timeline.png)
+![화면 기록, 앱 로그, 예외 스택을 시간순으로 맞춘 타임라인](/assets/img/posts/crash-auto-pipelines/timeline.png)
 
 이걸 보면 자연스럽게 이런 질문이 생깁니다.
 
@@ -177,7 +177,7 @@ FragmentManager.checkStateLoss
 
 이 질문들을 스킬에서는 AI가 확인할 대상으로 바꿔 적었습니다.
 
-![엔지니어가 떠올린 질문을 analyze-crash 스킬의 확인 대상으로 옮긴 모습](/assets/img/posts/crash-auto-pipelines/questions-to-skill.png)
+![떠오른 질문마다 코드에서 찾아볼 곳](/assets/img/posts/crash-auto-pipelines/questions-to-skill.png)
 
 오류 유형에 따라 먼저 볼 곳도 달라집니다. Android에서는 지금 일곱 가지 유형으로 나눠 분석의 출발점을 정합니다. 유형은 출발점일 뿐, 원인을 확정하는 기준은 아닙니다.
 
@@ -217,7 +217,7 @@ FragmentManager.checkStateLoss
 
 같은 판단 기준 안에서 판정에 따라 실행 범위를 나눴습니다.
 
-![FIXABLE과 ESCALATE 판정에 따라 수정안 준비와 담당자가 이어갈 일을 나눈 표](/assets/img/posts/crash-auto-pipelines/execution-scope.png)
+![판정 값에 따라 정해지는 후속 작업](/assets/img/posts/crash-auto-pipelines/execution-scope.png)
 
 정보가 부족해서 판단을 못 한 것과, 앱에 수정 지점이 없다고 판단한 것은 구분합니다.
 
@@ -258,7 +258,7 @@ AI에게 수정 코드를 맡길 때는 "최소한으로 고쳐 달라"고 요�
 - 발생 직후에는 AI가 검토할 코드를 빨리 확보하는 게 목표입니다. 고른 수정 방향 안에서 범위를 제한한, 긴급 대응에 쓸 수 있는 작은 초안을 만듭니다.
 - 검토 후에는 담당자가 분석을 보고 근본 수정이나 보강의 범위와 시점을 정하고, 같은 Draft PR에서 이어갑니다. 기능과 사용자 경험, 검증 범위도 담당자가 판단합니다.
 
-![AI가 먼저 최소 수정을 준비하고 담당자가 근본 수정과 보강을 이어가는 구조](/assets/img/posts/crash-auto-pipelines/ai-first.png)
+![AI가 먼저 준비하는 최소 수정과 담당자가 완성하는 근본 수정](/assets/img/posts/crash-auto-pipelines/ai-first.png)
 
 try-catch나 guard를 근본 해결책처럼 내놓지 않습니다. 최소 수정이라도 원인과 검증 범위를 확인해야 합니다. 실제로 어떻게 이어졌는지 세 가지 사례로 보겠습니다.
 
@@ -351,7 +351,7 @@ emit(ShowOptionSheet(hasExtraSection))
 
 이 수정은 새 PR을 따로 만들지 않고, AI가 올린 Draft PR에 이어서 했습니다. AI가 넣은 작은 방어 코드와 담당자의 보강이 한 PR 안에서 함께 리뷰되고 배포됩니다.
 
-![Draft PR부터 담당자 보강, 리뷰, 배포, 재발 관측까지 이어지는 성인인증 안내 사례](/assets/img/posts/crash-auto-pipelines/owner-reinforce.png)
+![AI 초안은 구조를 유지하고, 담당자가 같은 PR에서 구조를 바꾼 사례](/assets/img/posts/crash-auto-pipelines/owner-reinforce.png)
 
 다음에는 분석이 추천을 보류할 때, 기술적으로 불가능했는지, 제품 요구와 충돌했는지, 아니면 확인할 범위가 부족했는지 그 이유와 탐색 범위를 더 남기도록 보강해 보려고 합니다.
 
@@ -395,7 +395,7 @@ AI가 준비하는 건 분석, 수정안, 검증 기록입니다. 기능과 UX, 
 
 이 흐름을 붙이고 나서 크래시 대응이 시작되는 모습이 달라졌습니다. 예전에는 누군가의 제보를 받고 나서야 발생 사실을 확인하고, 여러 사람이 정보를 모으며 분석을 시작했습니다. 지금은 크래시 알림에서 바로 발생 사실을 확인하고, 미리 준비된 티켓과 근거, 수정안을 검토하는 데서 시작합니다. 첫 발생부터 티켓이 만들어지기까지는 4분, 검토할 수정안이 준비되기까지는 41분이 걸렸습니다. 둘 다 중앙값이고, 리뷰와 배포에 걸린 시간은 넣지 않았습니다. 팀이 함께 매달리던 대응 준비가 줄어든 만큼, 담당자는 필요한 판단과 보강에 집중할 수 있게 됐습니다.
 
-![이전 대응 경험과 현재 자동화 비교, 첫 발생부터 티켓 4분, 검토할 수정안 41분](/assets/img/posts/crash-auto-pipelines/before-after.png)
+![크래시 대응 시간의 비중 변화, 4분 티켓과 41분 수정안](/assets/img/posts/crash-auto-pipelines/before-after.png)
 
 사용자 쪽 지표도 함께 봤습니다. 10월에 Crashlytics에서 확인한 crash-free rate는 Android 99.99%, iOS 99.98%였습니다. 사용자가 늘어난 기간에도 비정상 종료는 낮아지는 방향을 보였습니다. 다만 같은 기간에 다른 품질 개선과 롤아웃도 함께 진행했기 때문에, 자동화만의 효과로 보지는 않습니다.
 
@@ -405,7 +405,7 @@ AI가 준비하는 건 분석, 수정안, 검증 기록입니다. 기능과 UX, 
 
 수정이 들어간 버전을 배포한 뒤에도 같은 이슈가 그 버전에서 다시 나면, 파이프라인이 티켓을 자동으로 다시 엽니다. 담당자는 그 신호를 보고 무엇이 남았는지 다시 분석합니다. 같은 이슈가 재발했다고 같은 원인의 수정이 실패했다고 확정할 수는 없으니, 여기서도 판단은 사람이 합니다.
 
-![수정 포함 버전 배포 뒤 재발하면 자동으로 재오픈되고 담당자가 대응을 재개하는 흐름](/assets/img/posts/crash-auto-pipelines/reopen.png)
+![배포, 재발, 크래시 카운트 수집, 티켓 다시 열림으로 이어지는 루프](/assets/img/posts/crash-auto-pipelines/reopen.png)
 
 ## 지금 다시 설계한다면: REST API와 BigQuery
 
