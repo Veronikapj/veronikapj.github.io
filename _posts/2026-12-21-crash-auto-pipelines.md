@@ -400,7 +400,13 @@ AI가 준비하는 건 분석, 수정안, 검증 기록입니다. 기능과 UX, 
 
 ![크래시 대응 시간의 비중 변화, 4분 티켓과 41분 수정안](/assets/img/posts/crash-auto-pipelines/before-after.png)
 
-사용자 쪽 지표도 함께 봤습니다. 10월에 Crashlytics에서 확인한 crash-free rate는 Android 99.99%, iOS 99.98%였습니다. 사용자가 늘어난 기간에도 비정상 종료는 낮아지는 방향을 보였습니다. 다만 같은 기간에 다른 품질 개선과 롤아웃도 함께 진행했기 때문에, 자동화만의 효과로 보지는 않습니다.
+그렇다면 AI가 올린 수정안 PR은 실제로 얼마나 쓰였을까요? 4월부터 9월까지 분석을 마친 Android 크래시를 판정과 처리 결과로 나눠 보면, 수정안 PR 가운데 약 절반이 머지됐습니다. 나머지는 PR 없이 반영되거나, 스킵·중복으로 닫히거나, 아직 조치를 기다리고 있습니다. 앱에서 고칠 수 없다고 판정한 건은 Known Issue로 종결했습니다.
+
+![분석을 마친 Android 크래시가 판정과 처리 결과로 나뉜 흐름, 수정안 PR은 약 절반이 머지됨](/assets/img/posts/crash-auto-pipelines/merge-ratio.png)
+
+사용자 쪽 지표도 함께 봤습니다. Firebase Crashlytics에서 Android 최근 버전의 crash-free rate는 99.99%이고, iOS는 10월 확인 기준 99.98%였습니다. Play Store의 비정상 종료는 1년 전과 비교해 약 81% 줄었습니다. 설치 사용자가 늘어나는 동안에도, 분석 자동화를 붙인 뒤로 비정상 종료가 낮게 유지되고 있습니다. 물론 팀원들이 함께 해 온 안정화 작업도 들어간 결과라 자동화만의 효과로 보지는 않습니다.
+
+![Crash-free rate 99.99%와 1년 전 대비 약 81% 줄어든 Play Store 비정상 종료 추이](/assets/img/posts/crash-auto-pipelines/crash-impact.png)
 
 모든 크래시를 고친 것은 아닙니다. 큰 장애를 막은 효과나 비용 감소를 측정한 결과도 아닙니다.
 
