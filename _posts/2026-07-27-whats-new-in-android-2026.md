@@ -4,6 +4,8 @@ title: "What's New in Android 2026"
 color: rgb(61, 220, 132)
 date: 2026-07-27 00:00:00 +0900
 tags: [Android, Google I/O, Compose, Media3, Adaptive, Android 17]
+redirect_from:
+  - /2026/07/26/whats-new-in-android-2026.html
 ---
 
 GDG Korea Android의 **Google I/O Extended**에서 발표한 *What's New in Android 2026* 세션을 블로그로 옮긴 글입니다.
