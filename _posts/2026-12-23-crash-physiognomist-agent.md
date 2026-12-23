@@ -8,7 +8,10 @@ redirect_from:
   - /2026/12/22/crash-physiognomist-agent.html
 ---
 
-**한국어** | [English]({% post_url 2026-12-23-predicting-crash-spikes %})
+<nav class="lang-switch" aria-label="언어">
+  <span class="is-current" aria-current="page">한국어</span>
+  <a href="{% post_url 2026-12-23-predicting-crash-spikes %}" lang="en" hreflang="en">English</a>
+</nav>
 
 첫 크래시 알림 1건만 보고 급증 가능성을 예측해 본 두 달의 기록입니다. 2026년 12월 12일 GDG Incheon DevFest 2026에서 발표한 내용을 글로 정리했습니다.
 

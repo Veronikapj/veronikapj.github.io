@@ -728,3 +728,39 @@ html[data-theme="light"] .moon-icon {
 .footer-links a:hover {
   color: var(--accent);
 }
+
+/* --- LANGUAGE SWITCH (KO / EN posts) --- */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 2rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.lang-switch a,
+.lang-switch span {
+  display: inline-block;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+}
+
+.lang-switch a {
+  color: var(--text-secondary);
+}
+
+.lang-switch a:hover {
+  color: var(--accent);
+  background: var(--bg-tertiary);
+}
+
+.lang-switch .is-current {
+  color: var(--accent);
+  background: var(--accent-bg);
+  font-weight: 600;
+}
