@@ -4,6 +4,8 @@ title: "크래시 추적에 뺏긴 멘탈, AI가 올려준 PR로 되찾기"
 color: rgb(61, 220, 132)
 date: 2026-12-21 00:00:00 +0900
 tags: [DroidKnights, Android, Crashlytics, BigQuery, AI, ClaudeCode, Codex, 크래시대응]
+redirect_from:
+  - /2026/12/20/crash-auto-pipelines.html
 ---
 
 드로이드나이츠 2026에서 발표한 크래시 대응 자동화 이야기를 글로 정리했습니다. 수집 파이프라인 설계부터 분석 스킬, AI가 준비한 수정안을 담당자가 검증하고 보강하는 과정까지 다룹니다.

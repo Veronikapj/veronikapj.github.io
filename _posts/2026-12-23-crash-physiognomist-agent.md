@@ -4,6 +4,8 @@ title: "크래시 관상가 에이전트: 이 크래시, 오늘 급증할 상인
 color: rgb(61, 220, 132)
 date: 2026-12-23 00:00:00 +0900
 tags: [DevFest, Android, Crashlytics, AIAgent, Koog, Kotlin]
+redirect_from:
+  - /2026/12/22/crash-physiognomist-agent.html
 ---
 
 첫 크래시 알림 1건만 보고 급증 가능성을 예측해 본 두 달의 기록입니다. 2026년 12월 12일 GDG Incheon DevFest 2026에서 발표한 내용을 글로 정리했습니다.

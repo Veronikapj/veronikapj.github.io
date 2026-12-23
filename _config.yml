@@ -43,5 +43,5 @@ timezone: Asia/Seoul
 future: true
 sass:
   style: compressed
-plugins: [jekyll-paginate, jekyll-seo-tag, jekyll-feed]
+plugins: [jekyll-paginate, jekyll-seo-tag, jekyll-feed, jekyll-redirect-from]
 exclude: [".jekyll-cache", ".idea", "vendor/*", "assets/node_modules/*", "README.md", "LICENSE"]

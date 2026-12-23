@@ -4,6 +4,8 @@ title: "3년의 마운틴뷰: AI 시대, 엔지니어링의 방향을 묻다"
 color: rgb(66, 133, 244)
 date: 2026-10-03 00:00:00 +0900
 tags: [Google I/O, AI, Engineering, 회고]
+redirect_from:
+  - /2026/10/02/three-years-of-mountain-view.html
 ---
 
 ## 들어가며
