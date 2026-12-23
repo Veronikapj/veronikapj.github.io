@@ -6,7 +6,10 @@ date: 2026-12-23 19:30:00 +0900
 tags: [DevFest, Android, Crashlytics, AIAgent, Koog, Kotlin]
 ---
 
-[한국어]({% post_url 2026-12-23-crash-physiognomist-agent %}) | **English**
+<nav class="lang-switch" aria-label="Language">
+  <a href="{% post_url 2026-12-23-crash-physiognomist-agent %}" lang="ko" hreflang="ko">한국어</a>
+  <span class="is-current" aria-current="page">English</span>
+</nav>
 
 > About 15 minutes. In short:
 >
