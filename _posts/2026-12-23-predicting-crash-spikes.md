@@ -7,7 +7,7 @@ tags: [DevFest, Android, Crashlytics, AIAgent, Koog, Kotlin]
 ---
 
 <nav class="lang-switch" aria-label="Language">
-  <a href="{% post_url 2026-12-23-crash-physiognomist-agent %}" lang="ko" hreflang="ko">한국어</a>
+  <a href="{% post_url 2026-12-23-crash-spike-prediction-agent %}" lang="ko" hreflang="ko">한국어</a>
   <span class="is-current" aria-current="page">English</span>
 </nav>
 
@@ -99,7 +99,7 @@ I set the threshold at 5 to separate one-off crashes that stop at 1 or 2 from cr
 
 With the question set, I tracked about 100 new fatal issues from Android Crashlytics over the last few months, 7 days each.
 
-![About 4% of new crashes reached 5 or more in 7 days](/assets/img/posts/crash-physiognomist-agent/en/spike-base-rate.png)
+![About 4% of new crashes reached 5 or more in 7 days](/assets/img/posts/crash-spike-prediction/en/spike-base-rate.png)
 
 The real rate is 4%, but without that number the LLM played safe and gave 50% or 95%. That is also why it called most crashes a spike while the question was vague. So I set 4% as the base rate, defined grade ranges and put them in the prompt.
 
@@ -130,19 +130,19 @@ For adoption, I passed the share of today’s active users who are on this versi
 
 Passing only the adoption number caused another misjudgment. The same 0.0% can mean opposite things.
 
-![The same 0.0% can mean opposite things, depending on the version](/assets/img/posts/crash-physiognomist-agent/en/zero-percent.png)
+![The same 0.0% can mean opposite things, depending on the version](/assets/img/posts/crash-spike-prediction/en/zero-percent.png)
 
 So along with adoption, I also passed whether the version is the latest, the main or an old one.
 
 The OS misjudgment stopped after I passed GA4’s real-time OS share as is. The output changed from “limited to an unreleased OS” to “the most used OS among our users”. Before that, I had added “don’t guess whether an OS is released” to the prompt, but the misjudgment continued. I also tried a table of OS release dates as constants in the code, but I had to update it by hand for every new OS.
 
-![The OS misjudgment stopped once we passed the real share](/assets/img/posts/crash-physiognomist-agent/en/os-fix-steps.png)
+![The OS misjudgment stopped once we passed the real share](/assets/img/posts/crash-spike-prediction/en/os-fix-steps.png)
 
 ### Level 2. Which screens use this function?
 
 One function in the stack doesn’t tell you whether the crash reaches the core purchase flow. Take a shared function like `PriceFormatter.format()`. You have to trace its callers back to know whether it reaches core flows like home, cart and checkout, or only general screens like notices.
 
-![The stack shows one line, but its callers show which screens it reaches](/assets/img/posts/crash-physiognomist-agent/en/call-path.png)
+![The stack shows one line, but its callers show which screens it reaches](/assets/img/posts/crash-spike-prediction/en/call-path.png)
 
 For this tracing, we extract a static call graph in advance. At build time, static analysis saves the call relations of every function in the app (who calls whom) to a SQLite DB, so it doesn’t affect app performance. When a crash comes in, the code reads three numbers from it and passes them to the LLM.
 
@@ -158,7 +158,7 @@ The top of a real stack shows names changed by lambdas or R8 optimization, such 
 
 So instead of using only the top line, the code now walks down the stack one line at a time.
 
-![Walk down the stack one line at a time to find a name in the call graph](/assets/img/posts/crash-physiognomist-agent/en/stack-search.png)
+![Walk down the stack one line at a time to find a name in the call graph](/assets/img/posts/crash-spike-prediction/en/stack-search.png)
 
 1. If the first line isn’t in the call graph DB, skip it.
 2. On the next line down, look for an app function with its original name. This alone found about 60% of the missed crashes.
@@ -210,7 +210,7 @@ So I stopped guessing from develop. The code now reads the release and hotfix co
 
 In one release, a PR merged into develop after the freeze made the verdict “High”. With master, the verdict became “STABLE for 4 releases, Low”.
 
-![Reading master merge commits left only the code that shipped](/assets/img/posts/crash-physiognomist-agent/en/develop-vs-master.png)
+![Reading master merge commits left only the code that shipped](/assets/img/posts/crash-spike-prediction/en/develop-vs-master.png)
 
 #### Attempt 3. External SDK crashes with no app code
 
@@ -224,7 +224,7 @@ Criteria written in the prompt didn’t make the LLM follow them. I passed all t
 
 So the LLM now only summarizes context, collects clues and explains them in plain language, and Kotlin code enforces the criteria. The code filters out unreleased builds before the LLM call. After the answer comes back, it clamps the risk between a floor and a ceiling.
 
-![Code runs before and after the LLM](/assets/img/posts/crash-physiognomist-agent/en/guardrail-order.png)
+![Code runs before and after the LLM](/assets/img/posts/crash-spike-prediction/en/guardrail-order.png)
 
 The run order is:
 
@@ -328,13 +328,13 @@ When I traced the cause, I found that GA4 didn’t record screens per tab. Main 
 
 So GA4 counted a crash from any tab under MainActivity, which most users pass through, and screen usage couldn’t separate the crashes. To try screen-level prediction again, we first need to log tab switches.
 
-![Every tab was recorded as MainActivity, so screen usage could not separate crashes](/assets/img/posts/crash-physiognomist-agent/en/main-activity.png)
+![Every tab was recorded as MainActivity, so screen usage could not separate crashes](/assets/img/posts/crash-spike-prediction/en/main-activity.png)
 
 ### Why we held it: BigQuery scan cost
 
 BigQuery charges by how much data a query scans. Counting versions reads one column, `app_info.version`. The screen name sits inside the `event_params` array of every GA4 export row, so counting screens has to unnest every row of the day, about 15 times more data. Even with a cached daily batch, that is a fixed monthly cost for 1 new spike caught and about 10 new false positives, so we put it on hold.
 
-![Counting screen usage scans about 15x more data in BigQuery](/assets/img/posts/crash-physiognomist-agent/en/bigquery-scan.png)
+![Counting screen usage scans about 15x more data in BigQuery](/assets/img/posts/crash-spike-prediction/en/bigquery-scan.png)
 
 ## Next question: will this PR crash after merge?
 

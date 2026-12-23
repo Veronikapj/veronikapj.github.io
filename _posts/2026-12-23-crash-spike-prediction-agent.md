@@ -6,6 +6,7 @@ date: 2026-12-23 00:00:00 +0900
 tags: [DevFest, Android, Crashlytics, AIAgent, Koog, Kotlin]
 redirect_from:
   - /2026/12/22/crash-physiognomist-agent.html
+  - /2026/12/23/crash-physiognomist-agent.html
 ---
 
 <nav class="lang-switch" aria-label="언어">
@@ -73,7 +74,7 @@ redirect_from:
 
 질문을 정하고 나서, 최근 몇 달 동안 Android Crashlytics에 들어온 신규 Fatal 100여 건을 7일씩 추적해 봤습니다.
 
-![새로 생긴 크래시 중 7일 안에 5건 넘게 번진 건 약 4%](/assets/img/posts/crash-physiognomist-agent/spike-base-rate.png)
+![새로 생긴 크래시 중 7일 안에 5건 넘게 번진 건 약 4%](/assets/img/posts/crash-spike-prediction/spike-base-rate.png)
 
 실제 비율이 4%인데 이 숫자를 알려 주지 않으면, LLM은 보수적으로 50%, 95%를 매깁니다. 처음 질문이 모호했을 때 대부분의 크래시를 "급증할 상"으로 판정한 것도 이 때문이었습니다. 그래서 4%를 기준값으로 두고 등급 구간을 정해 프롬프트에 넣었습니다.
 
@@ -102,19 +103,19 @@ redirect_from:
 
 그런데 배포율 숫자만 넘기니 또 오판이 생겼습니다. 같은 0.0%라도 뜻이 정반대였거든요.
 
-![같은 0.0%라도 버전 위치에 따라 뜻이 정반대인 세 가지 경우](/assets/img/posts/crash-physiognomist-agent/zero-percent.png)
+![같은 0.0%라도 버전 위치에 따라 뜻이 정반대인 세 가지 경우](/assets/img/posts/crash-spike-prediction/zero-percent.png)
 
 그래서 배포율을 넘길 때는 그 버전이 최신, 주력, 구버전 중 어디에 해당하는지도 함께 넘겼습니다.
 
 OS 오판은 GA4 실시간 OS 점유율을 그대로 넘기고 나서 사라졌습니다. "미출시 OS 국한"이던 출력도 "현장 1위 OS"로 바뀌었습니다. 그 전에는 프롬프트에 "OS 출시 여부 추측 금지"를 넣어 봤지만, 말로만 막으니 여전히 오판이 났습니다. 코드에 OS 출시일 상수 표를 적는 방법도 써 봤는데, 새 OS가 나올 때마다 손으로 관리해야 했습니다.
 
-![OS 오판을 고친 세 단계](/assets/img/posts/crash-physiognomist-agent/os-fix-steps.png)
+![OS 오판을 고친 세 단계](/assets/img/posts/crash-spike-prediction/os-fix-steps.png)
 
 ### Level 2. 이 함수, 어느 화면에서 쓰일까?
 
 스택에 찍힌 함수 한 줄만으로는 이 크래시가 핵심 구매 동선에 닿는지 알 수 없습니다. 예를 들어 `PriceFormatter.format()` 같은 공용 함수는 호출하는 쪽을 거슬러 올라가 봐야, 홈·장바구니·결제 같은 핵심 동선에 닿는지 공지사항 같은 일반 화면에만 닿는지 알 수 있습니다.
 
-![공용 함수 하나가 닿는 화면을 거슬러 찾는 예](/assets/img/posts/crash-physiognomist-agent/call-path.png)
+![공용 함수 하나가 닿는 화면을 거슬러 찾는 예](/assets/img/posts/crash-spike-prediction/call-path.png)
 
 이 역추적을 위해 정적 콜그래프를 미리 뽑아 둡니다. 빌드할 때 정적 코드 분석으로 앱 전체 함수의 호출 관계(누가 누구를 부르는지)를 SQLite DB에 저장해 두는 방식이라, 앱 실행 성능에는 영향을 주지 않습니다. 크래시가 나면 여기서 세 가지 지표를 꺼내 LLM에 넘깁니다.
 
@@ -130,7 +131,7 @@ OS 오판은 GA4 실시간 OS 점유율을 그대로 넘기고 나서 사라졌�
 
 그래서 스택 맨 위 한 줄만 보지 않고, 위에서 아래로 한 줄씩 내려가며 찾도록 바꿨습니다.
 
-![스택 세 줄로 본 탐색 순서](/assets/img/posts/crash-physiognomist-agent/stack-search.png)
+![스택 세 줄로 본 탐색 순서](/assets/img/posts/crash-spike-prediction/stack-search.png)
 
 1. 첫 줄이 콜그래프 DB에 없으면 그 줄은 건너뜁니다.
 2. 바로 아래 줄에서 원래 이름으로 된 앱 함수를 찾습니다. 이 방법만으로 못 찾던 사례의 약 60%를 찾았습니다.
@@ -178,7 +179,7 @@ L430      fun renderPromoBanner() { ... }   # 범위 밖, 보지 않음
 
 그래서 develop으로 추측하지 않고, master에 실제로 머지된 release·hotfix 커밋을 직접 조회하도록 바꿨습니다. 이렇게 하면 크래시가 난 버전의 실제 소스를 정확히 잡을 수 있습니다. 몇 릴리스 전에 배포된 코드인지(릴리스 거리)도 계산할 수 있습니다. 배포 캘린더에 없던 hotfix도 자동으로 들어옵니다. 실제로 한 릴리스에서는 프리즈 뒤 develop에 머지된 PR 때문에 "높음"으로 잘못 나오던 판정이, master 기준으로 바꾸자 "4릴리스 전 STABLE, 낮음"으로 바로잡혔습니다.
 
-![develop 기준과 master 기준 비교](/assets/img/posts/crash-physiognomist-agent/develop-vs-master.png)
+![develop 기준과 master 기준 비교](/assets/img/posts/crash-spike-prediction/develop-vs-master.png)
 
 #### 시행착오 3. 앱 코드가 한 줄도 없는 외부 SDK 크래시
 
@@ -192,7 +193,7 @@ Level 1부터 3까지의 오판은 모두 운영 데이터를 함께 넘기면�
 
 그래서 LLM에는 맥락을 요약하고 단서를 모아 자연어로 설명하는 일만 맡기고, 기준을 지키는 일은 Kotlin 코드로 옮겼습니다. 코드는 LLM을 부르기 전에 미배포 빌드를 걸러 내고, 답이 나온 뒤에는 위험도의 상한과 하한을 고정합니다.
 
-![LLM 앞뒤를 코드로 감싼 실행 순서](/assets/img/posts/crash-physiognomist-agent/guardrail-order.png)
+![LLM 앞뒤를 코드로 감싼 실행 순서](/assets/img/posts/crash-spike-prediction/guardrail-order.png)
 
 실행 순서는 이렇습니다.
 
@@ -294,7 +295,7 @@ LLM이 "급증임박 85%"를 내놓아도 상한 조건에 걸리면 코드가 "
 
 원인을 따라가 보니 화면 기록이 탭 단위로 쌓여 있지 않았습니다. 홈, 카테고리, 검색, 마이페이지 같은 주요 탭은 모두 MainActivity 한 화면 안에서 전환되는데, GA4는 Activity 단위로만 화면을 기록하고 앱은 탭 전환을 따로 기록하지 않았습니다. 그러니 어느 탭에서 난 크래시든, 대부분의 사용자가 거쳐 가는 MainActivity 한 화면으로 집계됐습니다. 결국 화면 사용량으로는 크래시를 가려낼 수 없었습니다. 화면 단위 예측을 다시 해 보려면 탭 전환부터 따로 기록해야 합니다.
 
-![탭은 모두 MainActivity로 기록돼 화면 사용량으로 가려낼 수 없었던 구조](/assets/img/posts/crash-physiognomist-agent/main-activity.png)
+![탭은 모두 MainActivity로 기록돼 화면 사용량으로 가려낼 수 없었던 구조](/assets/img/posts/crash-spike-prediction/main-activity.png)
 
 ### 보류한 이유: BigQuery 스캔 비용
 
@@ -318,7 +319,7 @@ view_item        1.9.1             [item_id=…, firebase_screen_class=WishlistA
 - 버전을 셀 때(`app_info.version`)는 칼럼 하나만 읽으면 됩니다.
 - 화면을 셀 때(`event_params`)는 모든 행의 목록을 펼쳐야 합니다.
 
-![화면 사용량을 세면 BigQuery 스캔량이 약 15배로 늘어남](/assets/img/posts/crash-physiognomist-agent/bigquery-scan.png)
+![화면 사용량을 세면 BigQuery 스캔량이 약 15배로 늘어남](/assets/img/posts/crash-spike-prediction/bigquery-scan.png)
 
 캐시 배치를 두더라도 매달 이만큼을 고정으로 읽어야 했습니다. 새로 잡은 급증은 1건인데 오탐은 약 10건 늘었고, 여기에 매일 도는 배치 비용과 운영 부담까지 생깁니다. 그만큼의 효과는 없다고 보고 도입을 보류했습니다.
 
